@@ -6,6 +6,12 @@
 - ✅ **dgmAttributeTypes** - Fixed `categoryID` → `attributeCategoryID`, added `attributeID` from `_key`, fixed `displayName` localization
 - ✅ **dgmEffects** - Fixed `effectCategory` → `effectCategoryID`, added `effectID` from `_key`, fixed `displayName` localization
 
+### New Table Implementations (2026-01-30)
+- ✅ **crpNPCCorporationDivisions** - Processes npcCorporations.jsonl divisions array
+- ✅ **staOperations** - Processes stationOperations.jsonl with race-specific station type mappings
+- ✅ **staServices** - Processes stationServices.jsonl (simple serviceID/serviceName mapping)
+- ✅ **trnTranslationLanguages** - Processes translationLanguages.jsonl with numeric language ID mapping
+
 ### Naming Corrections
 - ✅ **charFactions** - Was listed as missing but is implemented as `chrFactions` (correct schema name)
 
@@ -15,7 +21,8 @@
 
 - agtResearchAgents ✅ **COMPLETED** (2026-01-29) - Implemented in processor.ts
 - ~~charFactions~~ ✅ **ALREADY IMPLEMENTED** as `chrFactions`
-- crpNPCCorporationDivisions
+- ~~crpNPCCorporationDivisions~~ ✅ **COMPLETED** (2026-01-30) - Expands npcCorporations.jsonl divisions array
+- crpNPCCorporationResearchFields
 - crpNPCCorporationResearchFields
 - crpNPCCorporationTrades
 - crpNPCDivisions
@@ -55,11 +62,11 @@
 - ramInstallationTypeContents
 - skins ✅ **COMPLETED** - Processed as `skinShip` table (expands skins.jsonl types array)
 - staOperationServices
-- staOperations
-- staServices
+- ~~staOperations~~ ✅ **COMPLETED** (2026-01-30) - Processes stationOperations.jsonl
+- ~~staServices~~ ✅ **COMPLETED** (2026-01-30) - Processes stationServices.jsonl
 - staStationTypes
 - translationTables
 - trnTranslationColumns
-- trnTranslationLanguages
+- ~~trnTranslationLanguages~~ ✅ **COMPLETED** (2026-01-30) - Processes translationLanguages.jsonl
 - warCombatZoneSystems
 - warCombatZones

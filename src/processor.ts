@@ -1117,4 +1117,52 @@ export const tableMappings: Record<string, { files: string[]; fields: Array<stri
     files: ['categories.jsonl', 'groups.jsonl', 'types.jsonl', 'metaGroups.jsonl', 'marketGroups.jsonl', 'typeBonus.jsonl'],
     fields: [] // Custom processing in processTable function
   },
+  'trnTranslationLanguages': {
+    files: ['translationLanguages.jsonl'],
+    fields: [
+      { name: 'numericLanguageID', transform: (item) => {
+        const langMap: Record<string, number> = { en: 1, de: 2, fr: 3, ja: 4, ru: 5, zh: 6, es: 7, ko: 8 };
+        return langMap[item._key] || null;
+      }},
+      { name: 'languageID', transform: (item) => item._key },
+      { name: 'languageName', transform: (item) => item.name }
+    ]
+  },
+  'staServices': {
+    files: ['stationServices.jsonl'],
+    fields: [
+      { name: 'serviceID', transform: (item) => item._key },
+      { name: 'serviceName', transform: (item) => item.serviceName?.en || '' },
+      { name: 'description', transform: (item) => null }
+    ]
+  },
+  'staOperations': {
+    files: ['stationOperations.jsonl'],
+    fields: [
+      'activityID',
+      { name: 'operationID', transform: (item) => item._key },
+      { name: 'operationName', transform: (item) => item.operationName?.en || '' },
+      { name: 'description', transform: (item) => item.description?.en || null },
+      { name: 'fringe', transform: (item) => item.fringe * 100 || null },
+      { name: 'corridor', transform: (item) => item.corridor * 100 || null },
+      { name: 'hub', transform: (item) => item.hub * 100 || null },
+      { name: 'border', transform: (item) => item.border * 100 || null },
+      { name: 'ratio', transform: (item) => item.ratio * 100 || null },
+      { name: 'caldariStationTypeID', transform: (item) => item.stationTypes?.find((st: any) => st._key === 8)?._value || null },
+      { name: 'minmatarStationTypeID', transform: (item) => item.stationTypes?.find((st: any) => st._key === 16)?._value || null },
+      { name: 'amarrStationTypeID', transform: (item) => item.stationTypes?.find((st: any) => st._key === 4)?._value || null },
+      { name: 'gallenteStationTypeID', transform: (item) => item.stationTypes?.find((st: any) => st._key === 2)?._value || null },
+      { name: 'joveStationTypeID', transform: (item) => item.stationTypes?.find((st: any) => st._key === 1)?._value || null }
+    ]
+  },
+  'crpNPCCorporationDivisions': {
+    files: ['npcCorporations.jsonl'],
+    fields: [
+      { name: 'corporationID', transform: (item) => item._key },
+      { name: 'divisionID', transform: (item, subItem) => subItem?._key },
+      'size'
+    ],
+    expand: 'divisions',
+    filter: (item) => Array.isArray(item.divisions) && item.divisions.length > 0
+  },
 };
