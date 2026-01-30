@@ -567,6 +567,149 @@ export function processTable(tableName: string, unzippedDir: string): string[] {
       }
     }
     return inserts;
+  } else if (tableName === 'staStations') {
+    // Custom processing for staStations with station name construction
+    // Requires building lookup maps from multiple tables
+
+    // Build lookup maps
+    const mapDenormalize = new Map<number, any>();
+    const mapFiles = ['mapSolarSystems.jsonl', 'mapConstellations.jsonl', 'mapRegions.jsonl', 'mapPlanets.jsonl', 'mapMoons.jsonl', 'mapAsteroidBelts.jsonl'];
+    for (const mapFile of mapFiles) {
+      const filePath = path.join(unzippedDir, mapFile);
+      if (!fs.existsSync(filePath)) continue;
+      for (const item of readJsonl(filePath)) {
+        mapDenormalize.set(item._key, {
+          typeID: item.typeID,
+          itemName: item.name?.en,
+          orbitID: item.orbitID,
+          orbitIndex: item.orbitIndex,
+          celestialIndex: item.celestialIndex,
+          solarSystemID: item.solarSystemID
+        });
+      }
+    }
+
+    const corporationNames = new Map<number, string>();
+    const corporationsPath = path.join(unzippedDir, 'npcCorporations.jsonl');
+    if (fs.existsSync(corporationsPath)) {
+      for (const item of readJsonl(corporationsPath)) {
+        corporationNames.set(item._key, item.name?.en || '');
+      }
+    }
+
+    const operationNames = new Map<number, string>();
+    const operationsPath = path.join(unzippedDir, 'stationOperations.jsonl');
+    if (fs.existsSync(operationsPath)) {
+      for (const item of readJsonl(operationsPath)) {
+        operationNames.set(item._key, item.operationName?.en || '');
+      }
+    }
+
+    const solarSystemNames = new Map<number, string>();
+    const solarSystemsPath = path.join(unzippedDir, 'mapSolarSystems.jsonl');
+    if (fs.existsSync(solarSystemsPath)) {
+      for (const item of readJsonl(solarSystemsPath)) {
+        solarSystemNames.set(item._key, item.name?.en || '');
+      }
+    }
+
+    // Helper function to convert number to Roman numeral
+    const toRoman = (num: number): string => {
+      const lookup = {M:1000,CM:900,D:500,CD:400,C:100,XC:90,L:50,XL:40,X:10,IX:9,V:5,IV:4,I:1};
+      let roman = '';
+      let remaining = num;
+      for (const i in lookup) {
+        while (remaining >= lookup[i as keyof typeof lookup]) {
+          roman += i;
+          remaining -= lookup[i as keyof typeof lookup];
+        }
+      }
+      return roman;
+    };
+
+    // Helper function to construct celestial name
+    const celestialCache = new Map<number, string>();
+    const getCelestialName = (celestialID: number): string | null => {
+      if (celestialCache.has(celestialID)) {
+        return celestialCache.get(celestialID)!;
+      }
+
+      const celestial = mapDenormalize.get(celestialID);
+      if (!celestial) return null;
+
+      // Determine celestial type by typeID
+      // typeID 3 = Solar System, 4 = Constellation, 5 = Region, 6 = Star, 7 = Planet, 8 = Moon, etc.
+      // For our purposes, we mainly care about planets, moons, asteroid belts
+      let name: string | null = null;
+
+      if (celestial.solarSystemID && celestial.typeID !== 3) {
+        const solarSystemName = solarSystemNames.get(celestial.solarSystemID);
+        if (!solarSystemName) return null;
+
+        // Star - returns solar system name
+        if (celestial.typeID === 3 || celestial.itemName) {
+          name = celestial.itemName || null;
+        }
+        // Planet
+        else if (celestial.celestialIndex) {
+          const orbitName = celestial.orbitID ? getCelestialName(celestial.orbitID) : solarSystemName;
+          if (orbitName) {
+            name = `${orbitName} ${toRoman(celestial.celestialIndex)}`;
+          }
+        }
+        // Moon or Asteroid Belt
+        else if (celestial.orbitIndex) {
+          const orbitName = celestial.orbitID ? getCelestialName(celestial.orbitID) : null;
+          if (orbitName) {
+            // Check typeID to determine if it's a moon (typeID 8) or asteroid belt
+            if (celestial.typeID === 8) {
+              name = `${orbitName} - Moon ${toRoman(celestial.orbitIndex)}`;
+            } else {
+              name = `${orbitName} - Asteroid Belt ${toRoman(celestial.orbitIndex)}`;
+            }
+          }
+        }
+      }
+
+      if (name) {
+        celestialCache.set(celestialID, name);
+      }
+      return name;
+    };
+
+    // Process stations
+    const inserts: string[] = [];
+    for (const fileName of mapping.files) {
+      const filePath = path.join(unzippedDir, fileName);
+      if (!fs.existsSync(filePath)) {
+        console.warn(`File ${filePath} does not exist, skipping.`);
+        continue;
+      }
+      for (const item of readJsonl(filePath)) {
+        const stationID = item._key;
+        const corporationName = corporationNames.get(item.ownerID) || '';
+        const orbitName = item.orbitID ? getCelestialName(item.orbitID) : null;
+
+        let stationName: string | null = null;
+        if (orbitName && corporationName) {
+          if (item.useOperationName) {
+            const operationName = operationNames.get(item.operationID);
+            if (operationName) {
+              stationName = `${orbitName} - ${corporationName} ${operationName}`;
+            } else {
+              stationName = `${orbitName} - ${corporationName}`;
+            }
+          } else {
+            stationName = `${orbitName} - ${corporationName}`;
+          }
+        }
+
+        const safeStationName = stationName ? `'${stationName.replace(/'/g, "''")}'` : 'NULL';
+
+        inserts.push(`INSERT INTO \`staStations\` (\`stationID\`, \`security\`, \`dockingCostPerVolume\`, \`maxShipVolumeDockable\`, \`officeRentalCost\`, \`operationID\`, \`stationTypeID\`, \`corporationID\`, \`solarSystemID\`, \`constellationID\`, \`regionID\`, \`stationName\`, \`x\`, \`y\`, \`z\`, \`reprocessingEfficiency\`, \`reprocessingStationsTake\`, \`reprocessingHangarFlag\`) VALUES (${stationID}, NULL, NULL, NULL, NULL, ${item.operationID || 'NULL'}, ${item.typeID}, ${item.ownerID}, ${item.solarSystemID}, NULL, NULL, ${safeStationName}, ${item.position?.x || 'NULL'}, ${item.position?.y || 'NULL'}, ${item.position?.z || 'NULL'}, ${item.reprocessingEfficiency || 'NULL'}, ${item.reprocessingStationsTake || 'NULL'}, ${item.reprocessingHangarFlag || 'NULL'});`);
+      }
+    }
+    return inserts;
   } else {
     const inserts: string[] = [];
     for (const fileName of mapping.files) {
@@ -1133,26 +1276,7 @@ export const tableMappings: Record<string, { files: string[]; fields: Array<stri
   },
   'staStations': {
     files: ['npcStations.jsonl'],
-    fields: [
-      { name: 'stationID', transform: (item) => item._key },
-      { name: 'security', transform: (item) => null },
-      { name: 'dockingCostPerVolume', transform: (item) => null },
-      { name: 'maxShipVolumeDockable', transform: (item) => null },
-      { name: 'officeRentalCost', transform: (item) => null },
-      'operationID',
-      { name: 'stationTypeID', transform: (item) => item.typeID },
-      { name: 'corporationID', transform: (item) => item.ownerID },
-      'solarSystemID',
-      { name: 'constellationID', transform: (item) => null },
-      { name: 'regionID', transform: (item) => null },
-      { name: 'stationName', transform: (item) => null },
-      { name: 'x', transform: (item) => item.position?.x || null },
-      { name: 'y', transform: (item) => item.position?.y || null },
-      { name: 'z', transform: (item) => item.position?.z || null },
-      'reprocessingEfficiency',
-      'reprocessingStationsTake',
-      'reprocessingHangarFlag'
-    ]
+    fields: [] // Custom processing in processTable function (requires multi-table lookups)
   },
   'industryBlueprints': {
     files: ['blueprints.jsonl'],

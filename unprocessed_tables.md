@@ -16,6 +16,7 @@
 - ✅ **staOperationServices** - Junction table from stationOperations.jsonl services array
 - ✅ **staOperations** - Processes stationOperations.jsonl with race-specific station type mappings
 - ✅ **staServices** - Processes stationServices.jsonl (simple serviceID/serviceName mapping)
+- ✅ **staStations** - **FIXED**: Station names now properly constructed using multi-table lookups (orbitName, corporationName, operationName per EVE SDE documentation)
 - ✅ **trnTranslationLanguages** - Processes translationLanguages.jsonl with numeric language ID mapping
 
 ### Naming Corrections
@@ -28,7 +29,6 @@
 - agtResearchAgents ✅ **COMPLETED** (2026-01-29) - Implemented in processor.ts
 - ~~charFactions~~ ✅ **ALREADY IMPLEMENTED** as `chrFactions`
 - ~~crpNPCCorporationDivisions~~ ✅ **COMPLETED** (2026-01-30) - Expands npcCorporations.jsonl divisions array
-- crpNPCCorporationResearchFields
 - crpNPCCorporationResearchFields
 - crpNPCCorporationTrades
 - ~~crpNPCDivisions~~ ✅ **COMPLETED** (2026-01-30) - Processes npcCorporationDivisions.jsonl
@@ -47,9 +47,7 @@
 - invTraits ❌ **OBSOLETE** - Moved to typeBonus.jsonl (build 2960198)
 - invTypeReactions
 - invUniqueNames ✅ **COMPLETED** - Custom processing (deduplicates names from certificates/types)
-- invPositions ❌ **OBSOLETE** - Removed from SDE (build 2960198), "Part of 'map*' now"
-- invTraits ❌ **OBSOLETE** - Moved to typeBonus.jsonl (build 2960198)
-- invTypeReactions
+- invVolumes
 - invVolumes
 - mapCelestialGraphics
 - mapCelestialStatistics
