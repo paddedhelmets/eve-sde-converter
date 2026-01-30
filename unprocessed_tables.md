@@ -8,6 +8,9 @@
 
 ### New Table Implementations (2026-01-30)
 - ✅ **crpNPCCorporationDivisions** - Processes npcCorporations.jsonl divisions array
+- ✅ **industryActivity** - Processes blueprints.jsonl activities (typeID, activityID, time)
+- ✅ **industryActivityMaterials** - Processes blueprints.jsonl materials arrays
+- ✅ **industryActivityProducts** - Processes blueprints.jsonl products arrays
 - ✅ **staOperations** - Processes stationOperations.jsonl with race-specific station type mappings
 - ✅ **staServices** - Processes stationServices.jsonl (simple serviceID/serviceName mapping)
 - ✅ **trnTranslationLanguages** - Processes translationLanguages.jsonl with numeric language ID mapping
@@ -27,10 +30,10 @@
 - crpNPCCorporationTrades
 - crpNPCDivisions
 - dgmExpressions
-- industryActivity
-- industryActivityMaterials
+- ~~industryActivity~~ ✅ **COMPLETED** (2026-01-30) - Custom processing for blueprints.jsonl
+- ~~industryActivityMaterials~~ ✅ **COMPLETED** (2026-01-30) - Custom processing for blueprints.jsonl
 - industryActivityProbabilities
-- industryActivityProducts
+- ~~industryActivityProducts~~ ✅ **COMPLETED** (2026-01-30) - Custom processing for blueprints.jsonl
 - industryActivityRaces
 - industryActivitySkills
 - invControlTowerResourcePurposes

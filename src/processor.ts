@@ -403,6 +403,113 @@ export function processTable(tableName: string, unzippedDir: string): string[] {
       }
     }
     return inserts;
+  } else if (tableName === 'industryActivity') {
+    // Process blueprints.jsonl activities into industryActivity table
+    const activityNameToID: Record<string, number> = {
+      'copying': 5,
+      'manufacturing': 1,
+      'research_material': 4,
+      'research_time': 3,
+      'invention': 8
+    };
+    const inserts: string[] = [];
+    for (const fileName of mapping.files) {
+      const filePath = path.join(unzippedDir, fileName);
+      if (!fs.existsSync(filePath)) {
+        console.warn(`File ${filePath} does not exist, skipping.`);
+        continue;
+      }
+      for (const item of readJsonl(filePath)) {
+        const typeID = item.blueprintTypeID || item._key;
+        if (item.activities && typeof item.activities === 'object') {
+          for (const [activityName, activityData] of Object.entries(item.activities)) {
+            const activityID = activityNameToID[activityName];
+            if (activityID !== undefined && activityData && typeof activityData === 'object') {
+              const actData = activityData as any;
+              const time = actData.time || null;
+              inserts.push(`INSERT INTO \`industryActivity\` (\`typeID\`, \`activityID\`, \`time\`) VALUES (${typeID}, ${activityID}, ${time});`);
+            }
+          }
+        }
+      }
+    }
+    return inserts;
+  } else if (tableName === 'industryActivityMaterials') {
+    // Process blueprints.jsonl activities materials into industryActivityMaterials table
+    const activityNameToID: Record<string, number> = {
+      'copying': 5,
+      'manufacturing': 1,
+      'research_material': 4,
+      'research_time': 3,
+      'invention': 8
+    };
+    const inserts: string[] = [];
+    for (const fileName of mapping.files) {
+      const filePath = path.join(unzippedDir, fileName);
+      if (!fs.existsSync(filePath)) {
+        console.warn(`File ${filePath} does not exist, skipping.`);
+        continue;
+      }
+      for (const item of readJsonl(filePath)) {
+        const typeID = item.blueprintTypeID || item._key;
+        if (item.activities && typeof item.activities === 'object') {
+          for (const [activityName, activityData] of Object.entries(item.activities)) {
+            const activityID = activityNameToID[activityName];
+            if (activityID !== undefined && activityData && typeof activityData === 'object') {
+              const actData = activityData as any;
+              if (Array.isArray(actData.materials)) {
+                for (const material of actData.materials) {
+                  const materialTypeID = material.typeID;
+                  const quantity = material.quantity;
+                  if (materialTypeID !== undefined && quantity !== undefined) {
+                    inserts.push(`INSERT INTO \`industryActivityMaterials\` (\`typeID\`, \`activityID\`, \`materialTypeID\`, \`quantity\`) VALUES (${typeID}, ${activityID}, ${materialTypeID}, ${quantity});`);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return inserts;
+  } else if (tableName === 'industryActivityProducts') {
+    // Process blueprints.jsonl activities products into industryActivityProducts table
+    const activityNameToID: Record<string, number> = {
+      'copying': 5,
+      'manufacturing': 1,
+      'research_material': 4,
+      'research_time': 3,
+      'invention': 8
+    };
+    const inserts: string[] = [];
+    for (const fileName of mapping.files) {
+      const filePath = path.join(unzippedDir, fileName);
+      if (!fs.existsSync(filePath)) {
+        console.warn(`File ${filePath} does not exist, skipping.`);
+        continue;
+      }
+      for (const item of readJsonl(filePath)) {
+        const typeID = item.blueprintTypeID || item._key;
+        if (item.activities && typeof item.activities === 'object') {
+          for (const [activityName, activityData] of Object.entries(item.activities)) {
+            const activityID = activityNameToID[activityName];
+            if (activityID !== undefined && activityData && typeof activityData === 'object') {
+              const actData = activityData as any;
+              if (Array.isArray(actData.products)) {
+                for (const product of actData.products) {
+                  const productTypeID = product.typeID;
+                  const quantity = product.quantity;
+                  if (productTypeID !== undefined && quantity !== undefined) {
+                    inserts.push(`INSERT INTO \`industryActivityProducts\` (\`typeID\`, \`activityID\`, \`productTypeID\`, \`quantity\`) VALUES (${typeID}, ${activityID}, ${productTypeID}, ${quantity});`);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return inserts;
   } else {
     const inserts: string[] = [];
     for (const fileName of mapping.files) {
@@ -1164,5 +1271,17 @@ export const tableMappings: Record<string, { files: string[]; fields: Array<stri
     ],
     expand: 'divisions',
     filter: (item) => Array.isArray(item.divisions) && item.divisions.length > 0
+  },
+  'industryActivity': {
+    files: ['blueprints.jsonl'],
+    fields: [] // Custom processing in processTable function
+  },
+  'industryActivityMaterials': {
+    files: ['blueprints.jsonl'],
+    fields: [] // Custom processing in processTable function
+  },
+  'industryActivityProducts': {
+    files: ['blueprints.jsonl'],
+    fields: [] // Custom processing in processTable function
   },
 };
