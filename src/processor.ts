@@ -510,6 +510,63 @@ export function processTable(tableName: string, unzippedDir: string): string[] {
       }
     }
     return inserts;
+  } else if (tableName === 'industryActivitySkills') {
+    // Process blueprints.jsonl activities skills into industryActivitySkills table
+    const activityNameToID: Record<string, number> = {
+      'copying': 5,
+      'manufacturing': 1,
+      'research_material': 4,
+      'research_time': 3,
+      'invention': 8
+    };
+    const inserts: string[] = [];
+    for (const fileName of mapping.files) {
+      const filePath = path.join(unzippedDir, fileName);
+      if (!fs.existsSync(filePath)) {
+        console.warn(`File ${filePath} does not exist, skipping.`);
+        continue;
+      }
+      for (const item of readJsonl(filePath)) {
+        const typeID = item.blueprintTypeID || item._key;
+        if (item.activities && typeof item.activities === 'object') {
+          for (const [activityName, activityData] of Object.entries(item.activities)) {
+            const activityID = activityNameToID[activityName];
+            if (activityID !== undefined && activityData && typeof activityData === 'object') {
+              const actData = activityData as any;
+              if (Array.isArray(actData.skills)) {
+                for (const skill of actData.skills) {
+                  const skillID = skill.typeID;
+                  const level = skill.level;
+                  if (skillID !== undefined && level !== undefined) {
+                    inserts.push(`INSERT INTO \`industryActivitySkills\` (\`typeID\`, \`activityID\`, \`skillID\`, \`level\`) VALUES (${typeID}, ${activityID}, ${skillID}, ${level});`);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return inserts;
+  } else if (tableName === 'staOperationServices') {
+    // Process stationOperations.jsonl services array into junction table
+    const inserts: string[] = [];
+    for (const fileName of mapping.files) {
+      const filePath = path.join(unzippedDir, fileName);
+      if (!fs.existsSync(filePath)) {
+        console.warn(`File ${filePath} does not exist, skipping.`);
+        continue;
+      }
+      for (const item of readJsonl(filePath)) {
+        const operationID = item._key;
+        if (Array.isArray(item.services)) {
+          for (const serviceID of item.services) {
+            inserts.push(`INSERT INTO \`staOperationServices\` (\`operationID\`, \`serviceID\`) VALUES (${operationID}, ${serviceID});`);
+          }
+        }
+      }
+    }
+    return inserts;
   } else {
     const inserts: string[] = [];
     for (const fileName of mapping.files) {
@@ -1283,5 +1340,22 @@ export const tableMappings: Record<string, { files: string[]; fields: Array<stri
   'industryActivityProducts': {
     files: ['blueprints.jsonl'],
     fields: [] // Custom processing in processTable function
+  },
+  'industryActivitySkills': {
+    files: ['blueprints.jsonl'],
+    fields: [] // Custom processing in processTable function
+  },
+  'staOperationServices': {
+    files: ['stationOperations.jsonl'],
+    fields: [] // Custom processing in processTable function
+  },
+  'crpNPCDivisions': {
+    files: ['npcCorporationDivisions.jsonl'],
+    fields: [
+      { name: 'divisionID', transform: (item) => item._key },
+      { name: 'divisionName', transform: (item) => item.name?.en || '' },
+      { name: 'description', transform: (item) => item.description || null },
+      { name: 'leaderType', transform: (item) => item.leaderTypeName?.en || null }
+    ]
   },
 };

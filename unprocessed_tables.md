@@ -8,9 +8,12 @@
 
 ### New Table Implementations (2026-01-30)
 - ✅ **crpNPCCorporationDivisions** - Processes npcCorporations.jsonl divisions array
+- ✅ **crpNPCDivisions** - Processes npcCorporationDivisions.jsonl (divisionID, divisionName, description, leaderType)
 - ✅ **industryActivity** - Processes blueprints.jsonl activities (typeID, activityID, time)
 - ✅ **industryActivityMaterials** - Processes blueprints.jsonl materials arrays
 - ✅ **industryActivityProducts** - Processes blueprints.jsonl products arrays
+- ✅ **industryActivitySkills** - Processes blueprints.jsonl skills arrays
+- ✅ **staOperationServices** - Junction table from stationOperations.jsonl services array
 - ✅ **staOperations** - Processes stationOperations.jsonl with race-specific station type mappings
 - ✅ **staServices** - Processes stationServices.jsonl (simple serviceID/serviceName mapping)
 - ✅ **trnTranslationLanguages** - Processes translationLanguages.jsonl with numeric language ID mapping
@@ -28,14 +31,14 @@
 - crpNPCCorporationResearchFields
 - crpNPCCorporationResearchFields
 - crpNPCCorporationTrades
-- crpNPCDivisions
+- ~~crpNPCDivisions~~ ✅ **COMPLETED** (2026-01-30) - Processes npcCorporationDivisions.jsonl
 - dgmExpressions
 - ~~industryActivity~~ ✅ **COMPLETED** (2026-01-30) - Custom processing for blueprints.jsonl
 - ~~industryActivityMaterials~~ ✅ **COMPLETED** (2026-01-30) - Custom processing for blueprints.jsonl
 - industryActivityProbabilities
 - ~~industryActivityProducts~~ ✅ **COMPLETED** (2026-01-30) - Custom processing for blueprints.jsonl
 - industryActivityRaces
-- industryActivitySkills
+- ~~industryActivitySkills~~ ✅ **COMPLETED** (2026-01-30) - Custom processing for blueprints.jsonl
 - invControlTowerResourcePurposes
 - invFlags ✅ **COMPLETED** - Static data (hardcoded in schema.sql)
 - invItems ❌ **OBSOLETE** - Removed from SDE (build 2960198), "Already available in other files"
@@ -64,7 +67,7 @@
 - ramAssemblyLineTypes
 - ramInstallationTypeContents
 - skins ✅ **COMPLETED** - Processed as `skinShip` table (expands skins.jsonl types array)
-- staOperationServices
+- ~~staOperationServices~~ ✅ **COMPLETED** (2026-01-30) - Junction table from stationOperations.jsonl services
 - ~~staOperations~~ ✅ **COMPLETED** (2026-01-30) - Processes stationOperations.jsonl
 - ~~staServices~~ ✅ **COMPLETED** (2026-01-30) - Processes stationServices.jsonl
 - staStationTypes
