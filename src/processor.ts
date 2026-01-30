@@ -573,7 +573,7 @@ export function processTable(tableName: string, unzippedDir: string): string[] {
 
     // Build lookup maps
     const mapDenormalize = new Map<number, any>();
-    const mapFiles = ['mapSolarSystems.jsonl', 'mapConstellations.jsonl', 'mapRegions.jsonl', 'mapPlanets.jsonl', 'mapMoons.jsonl', 'mapAsteroidBelts.jsonl'];
+    const mapFiles = ['mapSolarSystems.jsonl', 'mapConstellations.jsonl', 'mapRegions.jsonl', 'mapStars.jsonl', 'mapPlanets.jsonl', 'mapMoons.jsonl', 'mapAsteroidBelts.jsonl'];
     for (const mapFile of mapFiles) {
       const filePath = path.join(unzippedDir, mapFile);
       if (!fs.existsSync(filePath)) continue;
@@ -637,37 +637,28 @@ export function processTable(tableName: string, unzippedDir: string): string[] {
       const celestial = mapDenormalize.get(celestialID);
       if (!celestial) return null;
 
-      // Determine celestial type by typeID
-      // typeID 3 = Solar System, 4 = Constellation, 5 = Region, 6 = Star, 7 = Planet, 8 = Moon, etc.
-      // For our purposes, we mainly care about planets, moons, asteroid belts
       let name: string | null = null;
 
-      if (celestial.solarSystemID && celestial.typeID !== 3) {
-        const solarSystemName = solarSystemNames.get(celestial.solarSystemID);
-        if (!solarSystemName) return null;
-
-        // Star - returns solar system name
-        if (celestial.typeID === 3 || celestial.itemName) {
-          name = celestial.itemName || null;
+      // Solar System (typeID 3)
+      if (celestial.typeID === 3) {
+        name = solarSystemNames.get(celestialID) || null;
+      }
+      // Star (various typeIDs) - returns solar system name
+      else if (celestial.solarSystemID && !celestial.orbitID && !celestial.orbitIndex) {
+        name = solarSystemNames.get(celestial.solarSystemID) || null;
+      }
+      // Planet (typeID 13 or has celestialIndex but no orbitIndex)
+      else if (celestial.typeID === 13 || (celestial.celestialIndex && !celestial.orbitIndex)) {
+        const orbitName = getCelestialName(celestial.orbitID);
+        if (orbitName) {
+          name = `${orbitName} ${toRoman(celestial.celestialIndex)}`;
         }
-        // Planet
-        else if (celestial.celestialIndex) {
-          const orbitName = celestial.orbitID ? getCelestialName(celestial.orbitID) : solarSystemName;
-          if (orbitName) {
-            name = `${orbitName} ${toRoman(celestial.celestialIndex)}`;
-          }
-        }
-        // Moon or Asteroid Belt
-        else if (celestial.orbitIndex) {
-          const orbitName = celestial.orbitID ? getCelestialName(celestial.orbitID) : null;
-          if (orbitName) {
-            // Check typeID to determine if it's a moon (typeID 8) or asteroid belt
-            if (celestial.typeID === 8) {
-              name = `${orbitName} - Moon ${toRoman(celestial.orbitIndex)}`;
-            } else {
-              name = `${orbitName} - Asteroid Belt ${toRoman(celestial.orbitIndex)}`;
-            }
-          }
+      }
+      // Moon (typeID 14 or has orbitIndex but no celestialIndex)
+      else if (celestial.typeID === 14 || (celestial.orbitIndex && !celestial.celestialIndex)) {
+        const orbitName = getCelestialName(celestial.orbitID);
+        if (orbitName) {
+          name = `${orbitName} - Moon ${toRoman(celestial.orbitIndex)}`;
         }
       }
 
