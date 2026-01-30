@@ -551,6 +551,15 @@ export const tableMappings: Record<string, { files: string[]; fields: Array<stri
     files: ['agentsInSpace.jsonl'],
     fields: ['agentID', 'dungeonID', 'solarSystemID', 'spawnPointID', 'typeID']
   },
+  'agtResearchAgents': {
+    files: ['npcCharacters.jsonl'],
+    fields: [
+      { name: 'agentID', transform: (item) => item._key },
+      { name: 'typeID', transform: (item, subItem) => subItem?.typeID }
+    ],
+    expand: 'skills',
+    filter: (item) => item.agent != null && item.skills != null
+  },
   'invCategories': {
     files: ['categories.jsonl'],
     fields: [
@@ -835,25 +844,25 @@ export const tableMappings: Record<string, { files: string[]; fields: Array<stri
   'dgmAttributeTypes': {
     files: ['dogmaAttributes.jsonl'],
     fields: [
-      'attributeID',
+      { name: 'attributeID', transform: (item) => item._key },
       { name: 'attributeName', transform: (item) => item.name || '' },
       'description',
       { name: 'iconID', transform: (item) => null },
       'defaultValue',
       'published',
-      { name: 'displayName', transform: (item) => null },
+      { name: 'displayName', transform: (item) => item.displayName?.en || null },
       { name: 'unitID', transform: (item) => null },
       'stackable',
       'highIsGood',
-      'categoryID'
+      'attributeCategoryID'
     ]
   },
   'dgmEffects': {
     files: ['dogmaEffects.jsonl'],
     fields: [
-      'effectID',
-      'effectName',
-      'effectCategory',
+      { name: 'effectID', transform: (item) => item._key },
+      { name: 'effectName', transform: (item) => item.name || '' },
+      'effectCategoryID',
       { name: 'preExpression', transform: (item) => null },
       { name: 'postExpression', transform: (item) => null },
       { name: 'description', transform: (item) => null },
@@ -868,7 +877,7 @@ export const tableMappings: Record<string, { files: string[]; fields: Array<stri
       { name: 'falloffAttributeID', transform: (item) => null },
       'disallowAutoRepeat',
       { name: 'published', transform: (item) => item.published || false },
-      { name: 'displayName', transform: (item) => null },
+      { name: 'displayName', transform: (item) => item.displayName?.en || null },
       'isWarpSafe',
       'rangeChance'
     ]
